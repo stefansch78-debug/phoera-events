@@ -1,0 +1,94 @@
+{% extends "base_portal.html" %}
+{% block title %}Staff Dashboard{% endblock %}
+
+{% block sidebar %}{% endblock %}
+
+{% block portal_header %}
+<header class="bg-charcoal text-white">
+  <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+    <a href="{% url 'staff_dashboard' %}" class="flex items-center gap-2.5">
+      <div class="w-7 h-7 bg-rose rounded-full flex items-center justify-center font-heading font-bold text-xs">P</div>
+      <span class="font-heading text-sm tracking-widest">PHOERA <span class="text-rose">EVENTS</span></span>
+      <span class="text-xs text-white/50">Staff</span>
+    </a>
+    <div class="flex items-center gap-4">
+      <span class="text-xs text-white/60 hidden sm:block">{{ request.user.email }}</span>
+      <a href="{% url 'logout' %}" class="text-xs text-white/60 hover:text-white transition-colors">Sign Out</a>
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+  <div class="mb-7">
+    <h1 class="font-heading text-3xl text-charcoal">My Events</h1>
+    <p class="text-muted mt-1">{% if request.user.is_admin_user %}All events{% else %}Events assigned to you{% endif %}</p>
+  </div>
+
+  {% if not upcoming_events and not past_events %}
+  <div class="text-center py-16">
+    <div class="w-16 h-16 bg-rose-light rounded-full flex items-center justify-center mx-auto mb-4">
+      <svg class="w-7 h-7 text-rose" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+    </div>
+    <h2 class="font-heading text-2xl text-charcoal mb-2">No Events Assigned</h2>
+    <p class="text-muted">Ask your admin to assign you to an event.</p>
+  </div>
+  {% endif %}
+
+  {% if upcoming_events %}
+  <section class="mb-8">
+    <p class="text-xs tracking-widest uppercase text-muted mb-3">Upcoming</p>
+    <div class="space-y-4">
+      {% for event in upcoming_events %}
+      <div class="card p-5">
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <h3 class="font-heading text-lg text-charcoal">{{ event.name }}</h3>
+            <div class="flex items-center gap-2 mt-1 text-muted text-sm">
+              <svg class="w-3.5 h-3.5 text-rose" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              {{ event.date|date:"l, j F Y" }}
+            </div>
+            <div class="flex items-center gap-2 mt-1 text-muted text-sm">
+              <svg class="w-3.5 h-3.5 text-rose" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+              {{ event.venue }}
+            </div>
+          </div>
+          <span class="bg-rose-light text-rose text-xs px-2.5 py-1 whitespace-nowrap">{{ event.date|time:"H:i" }}</span>
+        </div>
+        <div class="flex gap-3">
+          <a href="{% url 'staff_attendees' event.pk %}"
+            class="flex-1 flex items-center justify-center gap-2 border border-charcoal text-charcoal hover:bg-charcoal hover:text-white transition-colors py-2.5 text-sm font-medium">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            Attendee Check-In
+          </a>
+          <a href="{% url 'staff_equipment' event.pk %}"
+            class="flex-1 flex items-center justify-center gap-2 bg-rose text-white hover:bg-rose-dark transition-colors py-2.5 text-sm font-medium">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            Equipment
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if past_events %}
+  <section>
+    <p class="text-xs tracking-widest uppercase text-muted mb-3">Past Events</p>
+    <div class="space-y-3">
+      {% for event in past_events|slice:":3" %}
+      <div class="card p-4 flex items-center justify-between">
+        <div>
+          <p class="font-medium text-charcoal">{{ event.name }}</p>
+          <p class="text-sm text-muted">{{ event.date|date:"j F Y" }} · {{ event.venue }}</p>
+        </div>
+        <a href="{% url 'staff_attendees' event.pk %}" class="text-sm text-muted hover:text-rose transition-colors">View →</a>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

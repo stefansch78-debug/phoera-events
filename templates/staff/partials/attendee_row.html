@@ -1,0 +1,48 @@
+<div class="attendee-row card flex items-center gap-4 p-4 transition-all {% if ticket.checked_in %}bg-green-50 border-green-200{% endif %}"
+  id="ticket-{{ ticket.pk }}"
+  data-name="{{ ticket.customer_name|lower }}"
+  data-email="{{ ticket.customer_email|lower }}"
+  data-checked="{{ ticket.checked_in|lower }}">
+
+  <!-- Check-in button -->
+  <button
+    hx-post="{% url 'staff_checkin_toggle' event.pk ticket.pk %}"
+    hx-target="#ticket-{{ ticket.pk }}"
+    hx-swap="outerHTML"
+    hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+    class="flex-shrink-0 text-left"
+    title="Toggle check-in">
+    {% if ticket.checked_in %}
+    <svg class="w-7 h-7 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+    </svg>
+    {% else %}
+    <svg class="w-7 h-7 text-gray-300 hover:text-rose transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+    </svg>
+    {% endif %}
+  </button>
+
+  <!-- Info -->
+  <div class="flex-1 min-w-0">
+    <p class="font-medium {% if ticket.checked_in %}text-green-800{% else %}text-charcoal{% endif %}">
+      {{ ticket.customer_name }}
+    </p>
+    <p class="text-xs text-muted truncate">{{ ticket.customer_email }}</p>
+    {% if ticket.order.ticket_type.name %}
+    <p class="text-xs text-rose mt-0.5">{{ ticket.order.ticket_type.name }}</p>
+    {% endif %}
+  </div>
+
+  <!-- Status -->
+  <div class="text-right flex-shrink-0">
+    {% if ticket.checked_in %}
+    <p class="text-xs text-green-600 font-medium">✓ Checked In</p>
+    {% if ticket.checked_in_at %}
+    <p class="text-xs text-green-400">{{ ticket.checked_in_at|time:"H:i" }}</p>
+    {% endif %}
+    {% else %}
+    <span class="text-xs text-muted">Pending</span>
+    {% endif %}
+  </div>
+</div>

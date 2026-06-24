@@ -1,0 +1,211 @@
+{% extends "base_portal.html" %}
+{% block title %}{{ event.name }}{% endblock %}
+{% block sidebar %}{% include "admin_portal/_sidebar.html" %}{% endblock %}
+
+{% block content %}
+<div class="flex items-center gap-3 mb-6 flex-wrap">
+  <a href="{% url 'admin_dashboard' %}" class="text-muted hover:text-charcoal text-sm">← Dashboard</a>
+  <div class="flex-1">
+    <h1 class="font-heading text-2xl text-charcoal">{{ event.name }}</h1>
+    <p class="text-muted text-sm">{{ event.date|date:"l, j F Y" }} · {{ event.date|time:"H:i" }} · {{ event.venue }}</p>
+  </div>
+  <span class="text-xs px-3 py-1 {% if event.is_published %}bg-green-50 text-green-700{% else %}bg-gray-100 text-gray-500{% endif %}">
+    {{ event.is_published|yesno:"Published,Draft" }}
+  </span>
+  <a href="{% url 'event_detail' event.pk %}" target="_blank" class="btn-outline text-xs gap-1">View Public ↗</a>
+</div>
+
+<!-- Quick stats -->
+<div class="grid grid-cols-3 gap-4 mb-6">
+  <div class="card p-4 text-center"><p class="font-heading text-2xl text-charcoal">{{ total_tickets }}</p><p class="text-xs text-muted mt-1">Tickets Sold</p></div>
+  <div class="card p-4 text-center"><p class="font-heading text-2xl text-charcoal">R{{ total_revenue|floatformat:2 }}</p><p class="text-xs text-muted mt-1">Revenue</p></div>
+  <div class="card p-4 text-center"><p class="font-heading text-2xl text-charcoal">{{ checked_in }}/{{ total_tickets }}</p><p class="text-xs text-muted mt-1">Checked In</p></div>
+</div>
+
+<!-- Tabs via URL hash -->
+<div class="flex border-b border-border mb-6 gap-1" id="tabs">
+  <button onclick="showTab('details')" id="tab-details" class="tab-btn px-4 py-2.5 text-sm border-b-2 border-rose text-rose">Event Details</button>
+  <button onclick="showTab('attendees')" id="tab-attendees" class="tab-btn px-4 py-2.5 text-sm border-b-2 border-transparent text-muted hover:text-charcoal">Attendees ({{ orders|length }})</button>
+  <button onclick="showTab('tickets')" id="tab-tickets" class="tab-btn px-4 py-2.5 text-sm border-b-2 border-transparent text-muted hover:text-charcoal">Ticket Types ({{ ticket_types|length }})</button>
+  <button onclick="showTab('equipment')" id="tab-equipment" class="tab-btn px-4 py-2.5 text-sm border-b-2 border-transparent text-muted hover:text-charcoal">Equipment ({{ event.equipment_items.count }})</button>
+</div>
+
+<!-- Details tab -->
+<div id="panel-details">
+  <form method="post" class="max-w-2xl space-y-4">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="update_event" />
+    <div class="card p-6 space-y-4">
+      <div><label class="label">Event Name</label>{{ form.name }}</div>
+      <div><label class="label">Description</label>{{ form.description }}</div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="label">Start Date & Time</label>{{ form.date }}</div>
+        <div><label class="label">End Date & Time</label>{{ form.end_date }}</div>
+      </div>
+      <div><label class="label">Venue</label>{{ form.venue }}</div>
+      <div><label class="label">Address</label>{{ form.address }}</div>
+      <div><label class="label">Banner Image URL</label>{{ form.banner_image_url }}</div>
+      <div class="flex items-center gap-3">{{ form.is_published }}<label class="text-sm text-charcoal cursor-pointer">Published (visible to public)</label></div>
+      {% if form.errors %}
+      <div class="bg-red-50 border border-red-200 px-4 py-3">
+        {% for field, errors in form.errors.items %}{% for e in errors %}<p class="text-sm text-red-700">{{ e }}</p>{% endfor %}{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <button type="submit" class="btn-rose gap-2">Save Changes</button>
+  </form>
+</div>
+
+<!-- Attendees tab -->
+<div id="panel-attendees" class="hidden">
+  <div class="card overflow-x-auto">
+    {% if not orders %}
+    <div class="p-8 text-center text-muted">No paid orders yet.</div>
+    {% else %}
+    <table class="w-full text-sm">
+      <thead><tr class="border-b border-border bg-gray-50 text-xs tracking-wider uppercase text-muted">
+        <th class="px-4 py-3 text-left">Name</th>
+        <th class="px-4 py-3 text-left">Email</th>
+        <th class="px-4 py-3 text-left">Phone</th>
+        <th class="px-4 py-3 text-left">Ticket</th>
+        <th class="px-4 py-3 text-center">Qty</th>
+        <th class="px-4 py-3 text-right">Amount</th>
+        <th class="px-4 py-3 text-center">Checked In</th>
+      </tr></thead>
+      <tbody class="divide-y divide-border">
+        {% for order in orders %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3 font-medium text-charcoal">{{ order.customer_name }}</td>
+          <td class="px-4 py-3 text-muted">{{ order.customer_email }}</td>
+          <td class="px-4 py-3 text-muted">{{ order.customer_phone|default:"—" }}</td>
+          <td class="px-4 py-3">{{ order.ticket_type.name }}</td>
+          <td class="px-4 py-3 text-center">{{ order.quantity }}</td>
+          <td class="px-4 py-3 text-right">R{{ order.total_amount }}</td>
+          <td class="px-4 py-3 text-center">
+            {% with checked=order.tickets.all|dictsort:"checked_in" %}
+            <span class="text-xs px-2 py-0.5 {% if order.tickets.count == order.quantity and order.tickets.filter.checked_in %}bg-green-50 text-green-700{% else %}bg-gray-100 text-gray-500{% endif %}">
+              {{ order.tickets.all|length }}
+            </span>
+            {% endwith %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Ticket Types tab -->
+<div id="panel-tickets" class="hidden space-y-4">
+  <div class="card divide-y divide-border">
+    {% for tt in ticket_types %}
+    <div class="flex items-center justify-between px-5 py-4">
+      <div>
+        <p class="font-medium text-charcoal">{{ tt.name }}</p>
+        {% if tt.description %}<p class="text-sm text-muted">{{ tt.description }}</p>{% endif %}
+        <p class="text-xs text-muted mt-1">R{{ tt.price }} · Capacity: {{ tt.capacity }} · Sold: {{ tt.tickets_sold }}</p>
+      </div>
+      <form method="post" onsubmit="return confirm('Delete this ticket type?')">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_ticket_type" />
+        <input type="hidden" name="tt_id" value="{{ tt.pk }}" />
+        <button type="submit" class="text-gray-300 hover:text-red-400 transition-colors">✕</button>
+      </form>
+    </div>
+    {% empty %}
+    <div class="p-6 text-center text-muted">No ticket types yet.</div>
+    {% endfor %}
+  </div>
+
+  <form method="post" class="card p-5">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_ticket_type" />
+    <h3 class="font-heading text-base text-charcoal mb-3">Add Ticket Type</h3>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="col-span-2"><input type="text" name="name" required placeholder="Ticket Name" class="w-full border border-border px-4 py-2.5 text-sm focus:outline-none focus:border-rose transition-colors" /></div>
+      <div><input type="number" name="price" value="0" min="0" step="0.01" placeholder="Price (R)" class="w-full border border-border px-4 py-2.5 text-sm focus:outline-none focus:border-rose transition-colors" /></div>
+      <div><input type="number" name="capacity" value="100" min="1" placeholder="Capacity" class="w-full border border-border px-4 py-2.5 text-sm focus:outline-none focus:border-rose transition-colors" /></div>
+      <div class="col-span-2"><input type="text" name="description" placeholder="Description (optional)" class="w-full border border-border px-4 py-2.5 text-sm focus:outline-none focus:border-rose transition-colors" /></div>
+    </div>
+    <button type="submit" class="btn-rose mt-3">Add Ticket Type</button>
+  </form>
+</div>
+
+<!-- Equipment tab -->
+<div id="panel-equipment" class="hidden space-y-4">
+  <form method="post" class="card p-5">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add_equipment" />
+    <h3 class="font-heading text-base text-charcoal mb-3">Add Equipment Item</h3>
+    <div class="flex gap-3 flex-wrap">
+      {{ equip_form.category }}
+      {{ equip_form.item_name }}
+      {{ equip_form.quantity }}
+      <button type="submit" class="btn-rose">+ Add</button>
+    </div>
+  </form>
+
+  {% for category, items in equipment_by_category.items %}
+  <div class="card overflow-hidden">
+    <div class="px-5 py-3 bg-rose-light border-b border-border">
+      <h3 class="font-medium text-charcoal text-sm">{{ category }}</h3>
+    </div>
+    <div class="divide-y divide-border">
+      {% for item in items %}
+      <div class="flex items-center justify-between px-5 py-3">
+        <div class="flex items-center gap-3">
+          {% if item.is_checked %}
+          <svg class="w-4 h-4 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          {% else %}
+          <svg class="w-4 h-4 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          {% endif %}
+          <span class="text-sm text-charcoal">{{ item.item_name }}</span>
+          {% if item.quantity > 1 %}<span class="text-xs text-muted">×{{ item.quantity }}</span>{% endif %}
+        </div>
+        <form method="post" class="inline">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete_equipment" />
+          <input type="hidden" name="item_id" value="{{ item.pk }}" />
+          <button type="submit" class="text-gray-300 hover:text-red-400 transition-colors p-1">✕</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="card p-8 text-center text-muted">No equipment items.</div>
+  {% endfor %}
+</div>
+
+<style>
+  input[type="text"], input[type="url"], input[type="number"], input[type="datetime-local"],
+  textarea, select {
+    @apply w-full border border-border bg-white px-4 py-3 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors;
+  }
+  input[type="checkbox"] { accent-color: #C97B8A; width: 1rem; height: 1rem; }
+</style>
+
+<script>
+  function showTab(name){
+    ['details','attendees','tickets','equipment'].forEach(t => {
+      document.getElementById('panel-' + t).classList.toggle('hidden', t !== name);
+      const btn = document.getElementById('tab-' + t);
+      if(btn){
+        btn.classList.toggle('border-rose', t === name);
+        btn.classList.toggle('text-rose', t === name);
+        btn.classList.toggle('border-transparent', t !== name);
+        btn.classList.toggle('text-muted', t !== name);
+      }
+    });
+  }
+  document.getElementById('tab-attendees')?.addEventListener('click',()=>showTab('attendees'));
+  document.getElementById('tab-tickets')?.addEventListener('click',()=>showTab('tickets'));
+  document.getElementById('tab-equipment')?.addEventListener('click',()=>showTab('equipment'));
+  document.getElementById('tab-details')?.addEventListener('click',()=>showTab('details'));
+
+  // Open tab from URL hash
+  const hash = window.location.hash.replace('#','');
+  if(['details','attendees','tickets','equipment'].includes(hash)) showTab(hash);
+</script>
+{% endblock %}

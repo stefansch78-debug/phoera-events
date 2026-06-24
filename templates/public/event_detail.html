@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}{{ event.name }}{% endblock %}
+
+{% block content %}
+<!-- Hero banner -->
+<div class="relative h-64 md:h-96 bg-charcoal overflow-hidden">
+  {% if event.banner_image_url %}
+  <img src="{{ event.banner_image_url }}" alt="{{ event.name }}" class="absolute inset-0 w-full h-full object-cover opacity-60" />
+  {% endif %}
+  <div class="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-charcoal/20 to-transparent"></div>
+  <div class="absolute bottom-0 left-0 right-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+    <a href="{% url 'home' %}" class="inline-flex items-center gap-1.5 text-white/70 hover:text-white text-sm mb-4 transition-colors">
+      ← All Events
+    </a>
+    <h1 class="font-heading text-3xl md:text-5xl text-white leading-tight">{{ event.name }}</h1>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Left: info -->
+    <div class="lg:col-span-2 space-y-6">
+      <!-- Meta -->
+      <div class="card p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 bg-rose-light flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4 text-rose" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+          <div>
+            <p class="text-xs tracking-wider uppercase text-muted mb-0.5">Date</p>
+            <p class="font-medium text-charcoal text-sm">{{ event.date|date:"l, j F Y" }}</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 bg-rose-light flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4 text-rose" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div>
+            <p class="text-xs tracking-wider uppercase text-muted mb-0.5">Time</p>
+            <p class="font-medium text-charcoal text-sm">{{ event.date|time:"H:i" }}{% if event.end_date %} – {{ event.end_date|time:"H:i" }}{% endif %}</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 bg-rose-light flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4 text-rose" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <div>
+            <p class="text-xs tracking-wider uppercase text-muted mb-0.5">Venue</p>
+            <p class="font-medium text-charcoal text-sm">{{ event.venue }}</p>
+            {% if event.address %}<p class="text-sm text-muted mt-0.5">{{ event.address }}</p>{% endif %}
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 bg-rose-light flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4 text-rose" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <div>
+            <p class="text-xs tracking-wider uppercase text-muted mb-0.5">Availability</p>
+            <p class="font-medium text-charcoal text-sm">{{ event.total_available }} tickets remaining</p>
+          </div>
+        </div>
+      </div>
+
+      {% if event.description %}
+      <div class="card p-6">
+        <h2 class="font-heading text-xl text-charcoal mb-3">About This Event</h2>
+        <p class="text-muted text-sm leading-relaxed whitespace-pre-wrap">{{ event.description }}</p>
+      </div>
+      {% endif %}
+
+      <!-- Ticket type overview -->
+      <div class="card p-6">
+        <h2 class="font-heading text-xl text-charcoal mb-4">Ticket Options</h2>
+        <div class="space-y-3">
+          {% for tt in ticket_types %}
+          <div class="flex items-center justify-between p-4 border border-border">
+            <div>
+              <p class="font-medium text-charcoal text-sm">{{ tt.name }}</p>
+              {% if tt.description %}<p class="text-sm text-muted mt-0.5">{{ tt.description }}</p>{% endif %}
+              <p class="text-xs text-muted mt-1">{% if tt.available > 0 %}{{ tt.available }} remaining{% else %}Sold out{% endif %}</p>
+            </div>
+            <p class="font-heading text-xl text-charcoal">{% if tt.price == 0 %}Free{% else %}R{{ tt.price }}{% endif %}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Order form -->
+    <div class="lg:col-span-1">
+      <div class="sticky top-24 card p-6">
+        <h2 class="font-heading text-xl text-charcoal mb-5">Get Tickets</h2>
+
+        {% if event.is_sold_out %}
+        <div class="text-center py-6">
+          <p class="font-heading text-lg text-charcoal mb-2">Sold Out</p>
+          <p class="text-sm text-muted">All tickets have been sold.</p>
+        </div>
+        {% else %}
+        <form method="post" action="{% url 'create_order' event.pk %}" class="space-y-4">
+          {% csrf_token %}
+
+          <!-- Ticket type selector -->
+          <div>
+            <label class="block text-xs font-medium tracking-widest uppercase text-muted mb-2">Select Ticket</label>
+            <div class="space-y-2">
+              {% for tt in ticket_types %}
+              <label class="flex items-center justify-between p-3 border cursor-pointer transition-colors
+                {% if tt.is_sold_out %}border-border opacity-50 cursor-not-allowed{% else %}border-border hover:border-rose{% endif %}
+                has-[:checked]:border-rose has-[:checked]:bg-rose-light">
+                <div class="flex items-center gap-3">
+                  <input type="radio" name="ticket_type_id" value="{{ tt.pk }}"
+                    {% if forloop.first and not tt.is_sold_out %}checked{% endif %}
+                    {% if tt.is_sold_out %}disabled{% endif %}
+                    class="accent-rose" />
+                  <div>
+                    <p class="font-medium text-sm text-charcoal">{{ tt.name }}</p>
+                    {% if tt.is_sold_out %}<p class="text-xs text-gray-400">Sold out</p>{% endif %}
+                  </div>
+                </div>
+                <span class="font-heading text-base text-charcoal">{% if tt.price == 0 %}Free{% else %}R{{ tt.price }}{% endif %}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Quantity -->
+          <div>
+            <label class="block text-xs font-medium tracking-widest uppercase text-muted mb-1.5">Quantity</label>
+            <select name="quantity"
+              class="w-full border border-border bg-white px-4 py-3 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors">
+              {% for i in qty_range %}
+              <option value="{{ i }}">{{ i }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Customer info -->
+          <div>
+            <label class="block text-xs font-medium tracking-widest uppercase text-muted mb-1.5">Full Name *</label>
+            <input type="text" name="customer_name" required placeholder="Jane Smith"
+              class="w-full border border-border bg-white px-4 py-3 text-charcoal text-sm placeholder-muted focus:outline-none focus:border-rose transition-colors" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium tracking-widest uppercase text-muted mb-1.5">Email Address *</label>
+            <input type="email" name="customer_email" required placeholder="jane@example.com"
+              class="w-full border border-border bg-white px-4 py-3 text-charcoal text-sm placeholder-muted focus:outline-none focus:border-rose transition-colors" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium tracking-widest uppercase text-muted mb-1.5">Phone Number</label>
+            <input type="tel" name="customer_phone" placeholder="+27 XX XXX XXXX"
+              class="w-full border border-border bg-white px-4 py-3 text-charcoal text-sm placeholder-muted focus:outline-none focus:border-rose transition-colors" />
+          </div>
+
+          {% if form.errors %}
+          <div class="bg-red-50 border border-red-200 px-4 py-3">
+            {% for field, errors in form.errors.items %}
+            {% for error in errors %}
+            <p class="text-sm text-red-700">{{ error }}</p>
+            {% endfor %}{% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="pt-2">
+            <div class="flex items-center justify-between mb-4 pb-4 border-b border-border">
+              <span class="text-sm text-muted">Total</span>
+              <span id="total-display" class="font-heading text-2xl text-charcoal">—</span>
+            </div>
+            <button type="submit"
+              class="w-full bg-rose text-white text-xs font-medium tracking-widest uppercase py-4 hover:bg-rose-dark transition-colors">
+              Secure Checkout
+            </button>
+            <p class="text-xs text-muted text-center mt-2">Secured by PayFast · Safe &amp; Encrypted</p>
+          </div>
+        </form>
+
+        <script>
+          const prices = {
+            {% for tt in ticket_types %}
+            "{{ tt.pk }}": {{ tt.price }},
+            {% endfor %}
+          };
+          function updateTotal(){
+            const selected = document.querySelector('input[name="ticket_type_id"]:checked');
+            const qty = parseInt(document.querySelector('select[name="quantity"]')?.value || 1);
+            if(selected){
+              const price = prices[selected.value] || 0;
+              const total = price * qty;
+              document.getElementById('total-display').textContent = price === 0 ? 'Free' : 'R' + total.toFixed(2);
+            }
+          }
+          document.querySelectorAll('input[name="ticket_type_id"], select[name="quantity"]')
+            .forEach(el => el.addEventListener('change', updateTotal));
+          updateTotal();
+        </script>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

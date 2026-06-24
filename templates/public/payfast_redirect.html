@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Redirecting to PayFast...</title>
+  <style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#FAF7F5;}</style>
+</head>
+<body>
+  <div style="text-align:center;padding:2rem;">
+    <div style="width:48px;height:48px;border:3px solid #C97B8A;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 1rem;"></div>
+    <p style="color:#1A1A1A;font-size:1.1rem;">Redirecting to secure payment...</p>
+    <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+  </div>
+  <form id="pf" method="POST" action="{{ payfast_url }}">
+    {% for key, value in params.items %}
+    <input type="hidden" name="{{ key }}" value="{{ value }}" />
+    {% endfor %}
+  </form>
+  <script>document.getElementById('pf').submit();</script>
+</body>
+</html>

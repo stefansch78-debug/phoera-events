@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Phoera Events{% endblock %} | Phoera Events</title>
+  <meta name="description" content="{% block description %}Book tickets for exclusive Phoera Cosmetics events across South Africa.{% endblock %}" />
+
+  <!-- Tailwind CDN Play -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            rose:   { DEFAULT: '#C97B8A', dark: '#A85F6E', light: '#F5E6E8' },
+            cream:  '#FAF7F5',
+            gold:   { DEFAULT: '#C9A84C', light: '#F5EDD0' },
+            charcoal: '#1A1A1A',
+            muted:  '#6B5B5F',
+            border: '#E8D8DC',
+          },
+          fontFamily: {
+            heading: ['"Playfair Display"', 'Georgia', 'serif'],
+            body:    ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <!-- HTMX -->
+  <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #FAF7F5; color: #1A1A1A; }
+    h1,h2,h3,h4,h5,h6 { font-family: 'Playfair Display', Georgia, serif; }
+    .btn-primary   { @apply inline-flex items-center gap-2 bg-charcoal text-white text-xs font-body font-medium tracking-widest uppercase px-7 py-3 transition-colors hover:bg-rose; }
+    .btn-rose      { @apply inline-flex items-center gap-2 bg-rose text-white text-xs font-body font-medium tracking-widest uppercase px-7 py-3 transition-colors hover:bg-rose-dark; }
+    .btn-outline   { @apply inline-flex items-center gap-2 border border-charcoal text-charcoal text-xs font-body font-medium tracking-widest uppercase px-7 py-3 transition-colors hover:bg-charcoal hover:text-white; }
+    .input-field   { @apply w-full border border-border bg-white px-4 py-3 text-charcoal text-sm placeholder-muted focus:outline-none focus:border-rose focus:ring-1 focus:ring-rose transition-colors; }
+    .label         { @apply block text-xs font-medium tracking-widest uppercase text-muted mb-1.5; }
+    .card          { @apply bg-white border border-border; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: #C97B8A; border-radius: 3px; }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="flex flex-col min-h-screen antialiased">
+
+  {% block header %}
+  <header class="bg-charcoal text-white sticky top-0 z-50">
+    <div class="bg-rose text-center py-2 text-xs tracking-widest uppercase">
+      ✨ Exclusive Beauty Events — Book Your Tickets Today
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <a href="{% url 'home' %}" class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-rose rounded-full flex items-center justify-center font-heading font-bold text-sm">P</div>
+          <span class="font-heading text-lg tracking-wider">PHOERA <span class="text-rose">EVENTS</span></span>
+        </a>
+        <nav class="hidden md:flex items-center gap-8">
+          <a href="{% url 'home' %}" class="text-sm tracking-wider uppercase text-white/80 hover:text-rose transition-colors">Events</a>
+          <a href="https://www.phoeracosmetics.co.za" target="_blank" class="text-sm tracking-wider uppercase text-white/80 hover:text-rose transition-colors">Shop</a>
+        </nav>
+        <a href="{% url 'home' %}" class="btn-rose text-xs py-2 px-5 hidden md:inline-flex">Browse Events</a>
+      </div>
+    </div>
+  </header>
+  {% endblock %}
+
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block footer %}
+  <footer class="bg-charcoal text-white mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-8 h-8 bg-rose rounded-full flex items-center justify-center font-heading font-bold text-sm">P</div>
+            <span class="font-heading text-lg tracking-wider">PHOERA <span class="text-rose">EVENTS</span></span>
+          </div>
+          <p class="text-white/60 text-sm leading-relaxed">Experience the world of Phoera Cosmetics up close. Shop, learn, and connect at our exclusive beauty events.</p>
+        </div>
+        <div>
+          <h4 class="text-xs tracking-widest uppercase text-rose mb-4">Quick Links</h4>
+          <ul class="space-y-2 text-sm text-white/60">
+            <li><a href="{% url 'home' %}" class="hover:text-rose transition-colors">Upcoming Events</a></li>
+            <li><a href="https://www.phoeracosmetics.co.za" target="_blank" class="hover:text-rose transition-colors">Shop Phoera</a></li>
+            <li><a href="{% url 'login' %}" class="hover:text-rose transition-colors">Staff Login</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xs tracking-widest uppercase text-rose mb-4">Contact</h4>
+          <ul class="space-y-2 text-sm text-white/60">
+            <li><a href="mailto:events@phoeracosmetics.co.za" class="hover:text-rose transition-colors">events@phoeracosmetics.co.za</a></li>
+            <li>South Africa</li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-white/10 mt-10 pt-6 flex flex-col md:flex-row items-center justify-between gap-3">
+        <p class="text-xs text-white/40">© {% now "Y" %} Phoera Cosmetics. All rights reserved.</p>
+        <p class="text-xs text-white/40">100% Vegan · Cruelty-Free · South African</p>
+      </div>
+    </div>
+  </footer>
+  {% endblock %}
+
+</body>
+</html>

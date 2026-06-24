@@ -1,0 +1,87 @@
+{% extends "base_portal.html" %}
+{% block title %}Equipment — {{ event.name }}{% endblock %}
+{% block sidebar %}{% endblock %}
+
+{% block portal_header %}
+<header class="bg-charcoal text-white">
+  <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <a href="{% url 'staff_dashboard' %}" class="text-white/60 hover:text-white">←</a>
+      <div>
+        <p class="font-heading text-sm tracking-wider text-white">{{ event.name }}</p>
+        <p class="text-xs text-white/50">Equipment Checklist</p>
+      </div>
+    </div>
+    <a href="{% url 'logout' %}" class="text-xs text-white/60 hover:text-white">Sign Out</a>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+
+  <!-- Progress -->
+  <div class="card p-5 mb-5 {% if checked_count == total and total > 0 %}bg-green-50 border-green-200{% endif %}">
+    <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 {% if checked_count == total and total > 0 %}text-green-500{% else %}text-rose{% endif %}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+        <span class="font-medium text-charcoal">
+          {% if checked_count == total and total > 0 %}All items packed!{% else %}Pack checklist{% endif %}
+        </span>
+      </div>
+      <span class="font-heading text-xl text-charcoal" id="progress-counter">{{ checked_count }} / {{ total }}</span>
+    </div>
+    {% if total > 0 %}
+    <div class="h-2.5 bg-gray-100 rounded-full overflow-hidden">
+      <div id="progress-bar"
+        class="h-full transition-all duration-500 rounded-full {% if checked_count == total %}bg-green-500{% else %}bg-rose{% endif %}"
+        style="width: {% widthratio checked_count total 100 %}%"></div>
+    </div>
+    <p class="text-xs text-muted mt-1 text-right" id="progress-pct">{% widthratio checked_count total 100 %}%</p>
+    {% endif %}
+  </div>
+
+  <!-- Equipment by category -->
+  <div class="space-y-4" id="equipment-list">
+    {% for category, items in categories.items %}
+    <div class="card overflow-hidden">
+      <!-- Category header (collapsible) -->
+      <button onclick="toggleCategory('{{ category|slugify }}')"
+        class="w-full flex items-center justify-between px-5 py-3 bg-charcoal text-white hover:bg-rose transition-colors">
+        <div class="flex items-center gap-2">
+          <span class="font-medium text-sm">{{ category }}</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70" id="cat-count-{{ category|slugify }}">
+            {{ items|dictsort:"is_checked"|last|yesno:"" }}
+            {% with checked=0 %}
+              {% for item in items %}{% if item.is_checked %}{% with checked=checked|add:"1" %}{% endwith %}{% endif %}{% endfor %}
+            {% endwith %}
+            {% for item in items %}{% if item.is_checked %}✓{% endif %}{% endfor %}/{{ items|length }}
+          </span>
+        </div>
+        <span class="text-white/60 text-sm" id="cat-chevron-{{ category|slugify }}">▲</span>
+      </button>
+
+      <div id="cat-{{ category|slugify }}" class="divide-y divide-border">
+        {% for item in items %}
+        {% include "staff/partials/equipment_item.html" with item=item event=event %}
+        {% endfor %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="card p-8 text-center text-muted">No equipment items for this event.</div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  function toggleCategory(slug){
+    const panel = document.getElementById('cat-' + slug);
+    const chevron = document.getElementById('cat-chevron-' + slug);
+    const hidden = panel.style.display === 'none';
+    panel.style.display = hidden ? '' : 'none';
+    chevron.textContent = hidden ? '▲' : '▼';
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base_portal.html" %}
+{% block title %}Attendee Check-In — {{ event.name }}{% endblock %}
+{% block sidebar %}{% endblock %}
+
+{% block portal_header %}
+<header class="bg-charcoal text-white">
+  <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <a href="{% url 'staff_dashboard' %}" class="text-white/60 hover:text-white">←</a>
+      <div>
+        <p class="font-heading text-sm tracking-wider text-white">{{ event.name }}</p>
+        <p class="text-xs text-white/50">{{ event.date|date:"j F Y" }} · {{ event.venue }}</p>
+      </div>
+    </div>
+    <a href="{% url 'logout' %}" class="text-xs text-white/60 hover:text-white">Sign Out</a>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+  <!-- Stats -->
+  <div class="grid grid-cols-3 gap-3 mb-5">
+    <div class="card p-3 text-center"><p class="font-heading text-2xl text-charcoal" id="stat-total">{{ total }}</p><p class="text-xs text-muted">Expected</p></div>
+    <div class="card p-3 text-center"><p class="font-heading text-2xl text-green-600" id="stat-checked">{{ checked_in }}</p><p class="text-xs text-muted">Arrived</p></div>
+    <div class="card p-3 text-center"><p class="font-heading text-2xl text-rose" id="stat-pending">{{ total|add:"-1"|add:"1"|add:checked_in|add:"-1" }}</p><p class="text-xs text-muted">Pending</p></div>
+  </div>
+
+  <!-- Progress bar -->
+  {% if total > 0 %}
+  <div class="mb-5">
+    <div class="flex justify-between text-xs text-muted mb-1.5">
+      <span>Check-in progress</span>
+      <span id="progress-pct">{% widthratio checked_in total 100 %}%</span>
+    </div>
+    <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+      <div id="progress-bar" class="h-full bg-rose transition-all duration-500" style="width: {% widthratio checked_in total 100 %}%"></div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Search & filter -->
+  <div class="flex flex-col sm:flex-row gap-3 mb-4">
+    <input type="text" id="search-input" placeholder="Search by name or email..."
+      class="flex-1 border border-border bg-white px-4 py-3 text-charcoal text-sm placeholder-muted focus:outline-none focus:border-rose transition-colors"
+      oninput="filterAttendees()" />
+    <div class="flex border border-border">
+      <button onclick="setFilter('all')" class="filter-btn active px-4 py-2 text-sm bg-charcoal text-white" data-filter="all">All</button>
+      <button onclick="setFilter('pending')" class="filter-btn px-4 py-2 text-sm text-muted bg-white hover:text-charcoal" data-filter="pending">Pending</button>
+      <button onclick="setFilter('checked')" class="filter-btn px-4 py-2 text-sm text-muted bg-white hover:text-charcoal" data-filter="checked">Arrived</button>
+    </div>
+  </div>
+
+  <!-- Attendee list -->
+  <div id="attendee-list" class="space-y-2">
+    {% for ticket in tickets %}
+    {% include "staff/partials/attendee_row.html" with ticket=ticket event=event %}
+    {% empty %}
+    <div class="card p-8 text-center text-muted">No attendees registered yet.</div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  let currentFilter = 'all';
+  function setFilter(f){
+    currentFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      const active = b.dataset.filter === f;
+      b.classList.toggle('bg-charcoal', active); b.classList.toggle('text-white', active);
+      b.classList.toggle('bg-white', !active); b.classList.toggle('text-muted', !active);
+    });
+    filterAttendees();
+  }
+  function filterAttendees(){
+    const q = document.getElementById('search-input').value.toLowerCase();
+    document.querySelectorAll('.attendee-row').forEach(row => {
+      const name = row.dataset.name.toLowerCase();
+      const email = row.dataset.email.toLowerCase();
+      const checked = row.dataset.checked === 'true';
+      const matchSearch = !q || name.includes(q) || email.includes(q);
+      const matchFilter = currentFilter === 'all' ||
+        (currentFilter === 'checked' && checked) ||
+        (currentFilter === 'pending' && !checked);
+      row.style.display = (matchSearch && matchFilter) ? '' : 'none';
+    });
+  }
+
+  // After HTMX swap, re-run filter
+  document.body.addEventListener('htmx:afterSwap', filterAttendees);
+</script>
+{% endblock %}

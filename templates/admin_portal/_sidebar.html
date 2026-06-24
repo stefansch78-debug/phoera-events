@@ -1,0 +1,23 @@
+<aside class="w-64 bg-charcoal text-white flex flex-col flex-shrink-0 min-h-screen">
+  <div class="px-6 py-5 border-b border-white/10">
+    <a href="{% url 'home' %}" class="flex items-center gap-2.5">
+      <div class="w-7 h-7 bg-rose rounded-full flex items-center justify-center font-heading font-bold text-xs">P</div>
+      <div>
+        <p class="font-heading text-sm tracking-widest">PHOERA EVENTS</p>
+        <p class="text-xs text-white/40">Admin Panel</p>
+      </div>
+    </a>
+  </div>
+  <nav class="flex-1 px-3 py-4 space-y-1">
+    <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-3 px-3 py-2.5 text-sm text-white/70 hover:text-white hover:bg-white/5">Dashboard</a>
+    <a href="{% url 'admin_event_create' %}" class="flex items-center gap-3 px-3 py-2.5 text-sm text-white/70 hover:text-white hover:bg-white/5">+ New Event</a>
+    <a href="{% url 'home' %}" target="_blank" class="flex items-center gap-3 px-3 py-2.5 text-sm text-white/70 hover:text-white hover:bg-white/5">View Public Site ↗</a>
+  </nav>
+  <div class="px-3 pb-4 border-t border-white/10 pt-4">
+    <div class="px-3 py-2 mb-2">
+      <p class="text-xs text-white/60">{{ request.user.email }}</p>
+      <p class="text-xs text-rose">Admin</p>
+    </div>
+    <a href="{% url 'logout' %}" class="flex items-center gap-3 px-3 py-2 text-sm text-white/60 hover:text-white hover:bg-white/5">Sign Out</a>
+  </div>
+</aside>

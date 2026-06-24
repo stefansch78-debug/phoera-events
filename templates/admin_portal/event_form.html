@@ -1,0 +1,157 @@
+{% extends "base_portal.html" %}
+{% block title %}Create Event{% endblock %}
+
+{% block sidebar %}{% include "admin_portal/_sidebar.html" %}{% endblock %}
+
+{% block content %}
+<div class="flex items-center gap-3 mb-7">
+  <a href="{% url 'admin_dashboard' %}" class="text-muted hover:text-charcoal text-sm">← Dashboard</a>
+  <div>
+    <h1 class="font-heading text-3xl text-charcoal">Create Event</h1>
+  </div>
+</div>
+
+<form method="post" class="max-w-2xl space-y-6">
+  {% csrf_token %}
+
+  <!-- Event Details -->
+  <div class="card p-6 space-y-4">
+    <h2 class="font-heading text-lg text-charcoal">Event Details</h2>
+    <div>
+      <label class="label">Event Name *</label>
+      <input type="text" name="name" required placeholder="Phoera Beauty Pop-Up"
+        class="w-full border border-border bg-white px-4 py-3 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors" />
+    </div>
+    <div>
+      <label class="label">Description</label>
+      <textarea name="description" rows="4" placeholder="Tell attendees what to expect..."
+        class="w-full border border-border bg-white px-4 py-3 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors resize-none"></textarea>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="label">Start Date & Time *</label>
+        <input type="datetime-local" name="date" required
+          class="w-full border border-border bg-white px-4 py-3 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors" />
+      </div>
+      <div>
+        <label class="label">End Date & Time</label>
+        <input type="datetime-local" name="end_date"
+          class="w-full border border-border bg-white px-4 py-3 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors" />
+      </div>
+    </div>
+    <div>
+      <label class="label">Venue Name *</label>
+      <input type="text" name="venue" required placeholder="The V&A Waterfront"
+        class="w-full border border-border bg-white px-4 py-3 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors" />
+    </div>
+    <div>
+      <label class="label">Full Address</label>
+      <input type="text" name="address" placeholder="Victoria & Alfred Waterfront, Cape Town"
+        class="w-full border border-border bg-white px-4 py-3 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors" />
+    </div>
+    <div>
+      <label class="label">Banner Image URL</label>
+      <input type="url" name="banner_image_url" placeholder="https://..."
+        class="w-full border border-border bg-white px-4 py-3 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors" />
+      <p class="text-xs text-muted mt-1">Paste a direct image URL. Recommended: 1200×600px.</p>
+    </div>
+    <div class="flex items-center gap-3 pt-1">
+      <input type="checkbox" id="is_published" name="is_published" class="accent-rose w-4 h-4" />
+      <label for="is_published" class="text-sm text-charcoal cursor-pointer">Publish immediately (visible to public)</label>
+    </div>
+  </div>
+
+  <!-- Ticket Types -->
+  <div class="card p-6" id="ticket-types-section">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-heading text-lg text-charcoal">Ticket Types</h2>
+      <button type="button" onclick="addTicketType()" class="text-xs text-rose hover:text-rose-dark font-medium flex items-center gap-1">
+        + Add Type
+      </button>
+    </div>
+    <div id="ticket-types-container" class="space-y-4">
+      <div class="ticket-type border border-border p-4 relative">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2">
+            <label class="label">Ticket Name *</label>
+            <input type="text" name="tt_name_0" required placeholder="General Admission"
+              class="w-full border border-border bg-white px-4 py-2.5 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors" />
+          </div>
+          <div>
+            <label class="label">Price (R)</label>
+            <input type="number" name="tt_price_0" value="0" min="0" step="0.01" placeholder="0.00"
+              class="w-full border border-border bg-white px-4 py-2.5 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors" />
+            <p class="text-xs text-muted mt-1">Set to 0 for free</p>
+          </div>
+          <div>
+            <label class="label">Capacity</label>
+            <input type="number" name="tt_capacity_0" value="100" min="1"
+              class="w-full border border-border bg-white px-4 py-2.5 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors" />
+          </div>
+          <div class="col-span-2">
+            <label class="label">Description</label>
+            <input type="text" name="tt_desc_0" placeholder="What's included..."
+              class="w-full border border-border bg-white px-4 py-2.5 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Equipment -->
+  <div class="card p-6">
+    <h2 class="font-heading text-lg text-charcoal mb-3">Equipment Checklist</h2>
+    <div class="flex items-center gap-3">
+      <input type="checkbox" id="seed_equipment" name="seed_equipment" checked class="accent-rose w-4 h-4" />
+      <label for="seed_equipment" class="text-sm text-charcoal cursor-pointer">
+        Auto-populate default equipment checklist (gazebo, banners, card machine, etc.)
+      </label>
+    </div>
+    <p class="text-xs text-muted mt-2 ml-7">You can customise the list after creating the event.</p>
+  </div>
+
+  <div class="flex gap-3">
+    <button type="submit" class="btn-rose gap-2">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+      Create Event
+    </button>
+    <a href="{% url 'admin_dashboard' %}" class="btn-outline">Cancel</a>
+  </div>
+</form>
+
+<script>
+  let ttCount = 1;
+  function addTicketType(){
+    const i = ttCount++;
+    const container = document.getElementById('ticket-types-container');
+    const div = document.createElement('div');
+    div.className = 'ticket-type border border-border p-4 relative';
+    div.innerHTML = `
+      <button type="button" onclick="this.parentElement.remove()" class="absolute top-3 right-3 text-gray-300 hover:text-red-400">✕</button>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="col-span-2">
+          <label class="block text-xs font-medium tracking-widest uppercase text-muted mb-1.5">Ticket Name *</label>
+          <input type="text" name="tt_name_${i}" required placeholder="VIP"
+            class="w-full border border-border bg-white px-4 py-2.5 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium tracking-widest uppercase text-muted mb-1.5">Price (R)</label>
+          <input type="number" name="tt_price_${i}" value="0" min="0" step="0.01"
+            class="w-full border border-border bg-white px-4 py-2.5 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium tracking-widest uppercase text-muted mb-1.5">Capacity</label>
+          <input type="number" name="tt_capacity_${i}" value="50" min="1"
+            class="w-full border border-border bg-white px-4 py-2.5 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-xs font-medium tracking-widest uppercase text-muted mb-1.5">Description</label>
+          <input type="text" name="tt_desc_${i}" placeholder="What's included..."
+            class="w-full border border-border bg-white px-4 py-2.5 text-charcoal text-sm focus:outline-none focus:border-rose transition-colors" />
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  }
+</script>
+{% endblock %}

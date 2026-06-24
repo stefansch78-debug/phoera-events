@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Login — Phoera Events</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { rose: '#C97B8A', 'rose-dark': '#A85F6E', 'rose-light': '#F5E6E8', charcoal: '#1A1A1A', muted: '#6B5B5F', border: '#E8D8DC' }, fontFamily: { heading: ['"Playfair Display"', 'Georgia', 'serif'] } } },
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet" />
+  <style>body{font-family:'Inter',sans-serif;}</style>
+</head>
+<body class="min-h-screen bg-charcoal flex flex-col items-center justify-center px-4 py-16 relative overflow-hidden">
+  <!-- decorative blurs -->
+  <div class="absolute top-0 right-0 w-96 h-96 bg-rose/10 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+  <div class="absolute bottom-0 left-0 w-64 h-64 bg-yellow-600/10 rounded-full blur-3xl -translate-x-1/2 translate-y-1/2 pointer-events-none"></div>
+
+  <a href="{% url 'home' %}" class="flex items-center gap-3 mb-10 relative z-10">
+    <div class="w-10 h-10 bg-rose rounded-full flex items-center justify-center font-heading font-bold text-white">P</div>
+    <span class="font-heading text-xl text-white tracking-wider">PHOERA <span class="text-rose">EVENTS</span></span>
+  </a>
+
+  <div class="w-full max-w-sm bg-white p-8 relative z-10">
+    <div class="text-center mb-7">
+      <div class="w-12 h-12 bg-rose-light rounded-full flex items-center justify-center mx-auto mb-3">
+        <svg class="w-5 h-5 text-rose" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      </div>
+      <h1 class="font-heading text-2xl text-charcoal">Staff Login</h1>
+      <p class="text-sm text-muted mt-1">Sign in to manage events &amp; checklists</p>
+    </div>
+
+    {% if error %}
+    <div class="flex items-start gap-2 bg-red-50 border border-red-200 px-4 py-3 mb-5">
+      <svg class="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.707-4.707a1 1 0 011.414 0L10 13l.293-.293a1 1 0 011.414 1.414L11.414 15l.293.293a1 1 0 01-1.414 1.414L10 16.414l-.293.293a1 1 0 01-1.414-1.414L8.586 15l-.293-.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+      <p class="text-sm text-red-700">{{ error }}</p>
+    </div>
+    {% endif %}
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}" />
+      <div>
+        <label class="block text-xs font-medium tracking-widest uppercase text-muted mb-1.5">Username / Email</label>
+        <input type="text" name="username" required autofocus placeholder="you@example.com"
+          class="w-full border border-border bg-white px-4 py-3 text-charcoal text-sm placeholder-muted focus:outline-none focus:border-rose transition-colors" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium tracking-widest uppercase text-muted mb-1.5">Password</label>
+        <input type="password" name="password" required placeholder="••••••••"
+          class="w-full border border-border bg-white px-4 py-3 text-charcoal text-sm placeholder-muted focus:outline-none focus:border-rose transition-colors" />
+      </div>
+      <button type="submit"
+        class="w-full bg-rose text-white text-xs font-medium tracking-widest uppercase py-3 mt-2 hover:bg-rose-dark transition-colors">
+        Sign In
+      </button>
+    </form>
+  </div>
+
+  <a href="{% url 'home' %}" class="mt-6 text-sm text-white/50 hover:text-white transition-colors relative z-10">
+    ← Back to Events
+  </a>
+</body>
+</html>

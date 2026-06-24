@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Portal{% endblock %} — Phoera Events</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            rose:    { DEFAULT: '#C97B8A', dark: '#A85F6E', light: '#F5E6E8' },
+            cream:   '#FAF7F5',
+            gold:    { DEFAULT: '#C9A84C', light: '#F5EDD0' },
+            charcoal:'#1A1A1A',
+            muted:   '#6B5B5F',
+            border:  '#E8D8DC',
+          },
+          fontFamily: {
+            heading: ['"Playfair Display"', 'Georgia', 'serif'],
+            body:    ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #F9FAFB; }
+    h1,h2,h3,h4 { font-family: 'Playfair Display', serif; }
+    .input-field { @apply w-full border border-border bg-white px-4 py-3 text-charcoal text-sm placeholder-muted focus:outline-none focus:border-rose transition-colors; }
+    .label       { @apply block text-xs font-medium tracking-widest uppercase text-muted mb-1.5; }
+    .btn-rose    { @apply inline-flex items-center gap-2 bg-rose text-white text-xs font-medium tracking-widest uppercase px-6 py-2.5 transition-colors hover:bg-rose-dark disabled:opacity-50; }
+    .btn-outline { @apply inline-flex items-center gap-2 border border-charcoal text-charcoal text-xs font-medium tracking-widest uppercase px-6 py-2.5 transition-colors hover:bg-charcoal hover:text-white; }
+    .card        { @apply bg-white border border-border shadow-sm; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="flex min-h-screen antialiased">
+
+  {% block sidebar %}{% endblock %}
+
+  <div class="flex-1 flex flex-col min-w-0 overflow-auto">
+    {% block portal_header %}{% endblock %}
+    <main class="flex-1 p-6 lg:p-8">
+      {% if messages %}
+        {% for message in messages %}
+          <div class="mb-4 px-4 py-3 text-sm font-body border
+            {% if message.tags == 'success' %}bg-green-50 border-green-200 text-green-800
+            {% elif message.tags == 'error' %}bg-red-50 border-red-200 text-red-700
+            {% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+</body>
+</html>
